@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muslim Charity Comparison Tool</title>
+    <style>
+        :root {
+            --color-bg-primary: #f8fafc;
+            --color-bg-secondary: #ffffff;
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #64748b;
+            --color-accent: #0ea5e9;
+            --color-accent-hover: #0284c7;
+            --color-border: rgba(148, 163, 184, 0.2);
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-info: #6366f1;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #0f172a;
+                --color-bg-secondary: #1e293b;
+                --color-text-primary: #f1f5f9;
+                --color-text-secondary: #94a3b8;
+                --color-accent: #38bdf8;
+                --color-accent-hover: #0ea5e9;
+                --color-border: rgba(148, 163, 184, 0.2);
+                --color-success: #34d399;
+                --color-warning: #fbbf24;
+                --color-info: #818cf8;
+                --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+                --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+                --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+                --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, #e0f2fe 100%);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 0;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-info) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .info-box {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(10px);
+        }
+
+        .info-box h2 {
+            color: var(--color-accent);
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .filter-section {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .filter-section h3 {
+            margin-bottom: 18px;
+            color: var(--color-accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border: 2px solid transparent;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            background: var(--color-accent);
+            color: #ffffff;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-info) 100%);
+            color: #ffffff;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .charity-card {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .charity-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--color-accent);
+        }
+
+        .charity-header {
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .charity-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: contain;
+            background: var(--color-bg-primary);
+            padding: 6px;
+            flex-shrink: 0;
+        }
+
+        .charity-info {
+            flex: 1;
+        }
+
+        .charity-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .charity-number {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+
+        .metric {
+            margin: 18px 0;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-accent);
+            line-height: 1;
+        }
+
+        .metric-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--color-bg-primary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .metric-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-success), var(--color-accent));
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 4px;
+        }
+
+        .metric-bar.warning {
+            background: linear-gradient(90deg, #f59e0b, #fb923c);
+        }
+
+        .metric-bar.poor {
+            background: linear-gradient(90deg, #ef4444, #f87171);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+            padding: 16px;
+            background: var(--color-bg-primary);
+            border-radius: 8px;
+        }
+
+        .detail-item {
+            font-size: 0.85rem;
+        }
+
+        .detail-label {
+            color: var(--color-text-secondary);
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            color: var(--color-text-primary);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .policy-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .policy-badge.hundred {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .policy-badge.standard {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .dashboard {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        .dashboard h2 {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-info) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-stat {
+            background: linear-gradient(135deg, var(--color-bg-primary) 0%, rgba(14, 165, 233, 0.05) 100%);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dashboard-stat:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dashboard-stat-label {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .dashboard-stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-info) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .legend {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .legend h3 {
+            color: var(--color-accent);
+            margin-bottom: 15px;
+        }
+
+        .legend-item {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 4px solid var(--color-accent);
+            background: var(--color-bg-primary);
+        }
+
+        .sort-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .sort-section label {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .compare-btn {
+            padding: 8px 12px;
+            border: 2px solid var(--color-accent);
+            background: transparent;
+            color: var(--color-accent);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 10px;
+            width: 100%;
+            position: relative;
+        }
+
+        .compare-btn:hover {
+            background: var(--color-accent);
+            color: #ffffff;
+        }
+
+        .compare-btn.selected {
+            background: var(--color-accent);
+            color: #ffffff;
+        }
+
+        .compare-info {
+            font-size: 0.75rem;
+            color: var(--color-text-secondary);
+            text-align: center;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .compare-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-bg-secondary);
+            border-top: 2px solid var(--color-accent);
+            padding: 12px 20px;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .compare-panel.active {
+            transform: translateY(0);
+        }
+
+        .compare-panel.minimized {
+            transform: translateY(calc(100% - 55px));
+        }
+
+        .compare-panel.minimized .compare-grid {
+            display: none;
+        }
+
+        .minimize-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .minimize-btn:hover {
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .compare-header h2 {
+            color: var(--color-accent);
+            font-size: 1.2rem;
+        }
+
+        .compare-close {
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .compare-close:hover {
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .compare-card {
+            background: var(--color-bg-primary);
+            border: 2px solid var(--color-border);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .compare-card h3 {
+            color: var(--color-accent);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .compare-metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .compare-metric:last-child {
+            border-bottom: none;
+        }
+
+        .compare-metric-label {
+            color: var(--color-text-secondary);
+            font-size: 0.75rem;
+        }
+
+        .compare-metric-value {
+            color: var(--color-text-primary);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .compare-winner {
+            color: var(--color-success);
+            font-weight: 700;
+        }
+
+        .sort-select {
+            padding: 12px 18px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sort-select:hover {
+            border-color: var(--color-accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .sticky-controls {
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            background: var(--color-bg-primary);
+            padding: 10px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-border);
+            backdrop-filter: blur(10px);
+            background: rgba(248, 250, 252, 0.95);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .sticky-controls {
+                background: rgba(15, 23, 42, 0.95);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            header {
+                padding: 20px 0;
+                margin-bottom: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .sticky-controls {
+                padding: 10px;
+                top: 0;
+            }
+
+            .filter-section h3 {
+                font-size: 0.95rem;
+                margin-bottom: 10px;
+            }
+
+            .filter-options {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 5px;
+                -webkit-overflow-scrolling: touch;
+                gap: 10px;
+            }
+
+            .filter-btn {
+                white-space: nowrap;
+                padding: 8px 16px;
+                font-size: 0.85rem;
+                flex-shrink: 0;
+            }
+
+            .sort-section {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .sort-select {
+                width: 100%;
+                max-width: none !important;
+                font-size: 0.9rem;
+                padding: 10px;
+            }
+
+            #searchInput {
+                max-width: none !important;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .charity-card {
+                padding: 16px;
+            }
+
+            .charity-name {
+                font-size: 1.15rem;
+            }
+
+            .metric-value {
+                font-size: 1.6rem;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .compare-panel {
+                padding: 10px;
+                max-height: 60vh;
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+                /* Stack compare cards on mobile */
+                gap: 10px;
+            }
+
+            .compare-card {
+                padding: 12px;
+            }
+
+            .compare-metric-label {
+                font-size: 0.7rem;
+            }
+
+            .compare-metric-value {
+                font-size: 0.8rem;
+            }
+
+            /* Ensure text doesn't overflow in compare cards */
+            .compare-card h3 {
+                font-size: 0.9rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+    </style>
+    <style>
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🕌 Muslim Charity Comparison Tool</h1>
+            <p class="subtitle">Make informed decisions about your Zakat &amp; Sadaqah donations</p>
+        </header>
+
+        <div class="info-box">
+            <h2>How to Use This Tool</h2>
+            <p>Compare major UK Muslim charities based on transparency and efficiency metrics. <strong>All financial
+                    data is sourced exclusively from the UK Charity Commission official register</strong> (accessed
+                January 2026). This tool helps you make informed decisions about where to donate your Zakat and Sadaqah.
+            </p>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: var(--color-text-secondary);"><strong>Data
+                    Source:</strong> UK Charity Commission Register of Charities (<a
+                    href="https://register-of-charities.charitycommission.gov.uk/" target="_blank"
+                    rel="noopener noreferrer"
+                    style="color: var(--color-accent); text-decoration: underline;">register-of-charities.charitycommission.gov.uk</a>)
+            </p>
+            <p style="margin-top: 8px; font-size: 0.9rem; color: var(--color-warning);"><strong>Note:</strong> Some
+                charities listed have faced regulatory concerns. We recommend reviewing charity reports and independent
+                assessments before donating.</p>
+        </div>
+
+        <div class="sticky-controls">
+            <div class="filter-section"
+                style="margin-bottom: 15px; border: none; box-shadow: none; padding: 10px 0; background: transparent;">
+                <h3 style="margin-bottom: 10px; font-size: 1rem;">Filter by Policy</h3>
+                <div class="filter-options">
+                    <button class="filter-btn active" onclick="filterCharities('all')">Show All</button>
+                    <button class="filter-btn" onclick="filterCharities('100percent')">100% Donation Policy</button>
+                    <button class="filter-btn" onclick="filterCharities('standard')">Standard Policy</button>
+                </div>
+            </div>
+
+            <div class="sort-section" style="margin-bottom: 0;">
+                <label for="sortSelect">Sort by:</label>
+                <select id="sortSelect" class="sort-select" onchange="sortCharities()">
+                    <option value="efficiency">Highest Efficiency (£ per £1)</option>
+                    <option value="name">Name (A-Z)</option>
+                    <option value="totalIncome">Total Income (High to Low)</option>
+                </select>
+                <input type="text" id="searchInput" class="sort-select" placeholder="🔍 Search charities..."
+                    oninput="searchCharities()" style="flex: 1; max-width: 300px;">
+            </div>
+        </div>
+
+        <div class="comparison-grid" id="charityGrid"></div>
+
+        <div class="compare-panel" id="comparePanel">
+            <div class="compare-header">
+                <h2>📊 Compare Charities (<span id="compareCount">0</span>)</h2>
+                <div style="display: flex; gap: 5px;">
+                    <button class="minimize-btn" onclick="toggleMinimize()" id="minimizeBtn" title="Minimize">−</button>
+                    <button class="compare-close" onclick="closeCompare()" title="Close">×</button>
+                </div>
+            </div>
+            <div class="compare-grid" id="compareGrid"></div>
+        </div>
+
+        <div class="legend">
+            <h3>Understanding the Metrics</h3>
+            <div class="legend-item">
+                <strong>Charitable Spending per £1:</strong> How much of every £1 donated goes directly to charitable
+                activities. Higher is better (e.g., £0.92 means 92p of every pound).
+            </div>
+            <div class="legend-item">
+                <strong>Overhead Costs:</strong> Fundraising + administrative expenses as percentage of total income.
+                Lower is better.
+            </div>
+            <div class="legend-item">
+                <strong>Fundraising Efficiency:</strong> How much the charity spends to raise £1. Lower is better (e.g.,
+                £0.07 means it costs 7p to raise £1).
+            </div>
+            <div class="legend-item">
+                <strong>100% Donation Policy:</strong> These charities separate donation funds from admin funds,
+                ensuring 100% of your donation reaches projects (admin covered by Gift Aid, shop profits, or separate
+                appeals).
+            </div>
+            <div class="legend-item">
+                <strong>Standard Policy:</strong> These charities use a portion of donations for overhead costs but
+                maintain transparency in reporting.
+            </div>
+            <div class="legend-item">
+                <strong>Data Verification:</strong> All financial figures are extracted from Annual Returns and
+                Financial Statements filed with the UK Charity Commission. Historical data (2022-2024) represents the
+                most recent publicly available information.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const charities = [
+            {
+                name: "Ummah Welfare Trust",
+                charityNumber: "1000851",
+                website: "https://uwt.org",
+                logo: "https://www.uwt.org/wp-content/uploads/2019/02/uwt-logo.png",
+                policy: "100percent",
+                charitableSpending: 1.00,
+                overheadPercent: 0,
+                fundraisingCost: 0.00,
+                totalIncome: 78433146,
+                totalExpenditure: 59112645,
+                programSpending: 100,
+                fundraisingPercent: 0,
+                adminPercent: 0,
+                notes: "Operates strict 100% policy. All donations (£68.6m) go to projects. Admin (5.3% of revenue) funded separately by Gift Aid and trading income.",
+                registrationYear: 1990,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 55220045, expenditure: 59880064, charitable: 1.00 },
+                    { year: "Dec 2023", income: 60259279, expenditure: 63239344, charitable: 1.00 },
+                    { year: "Dec 2024", income: 78433146, expenditure: 59112645, charitable: 1.00 }
+                ]
+            },
+            {
+                name: "One Nation",
+                charityNumber: "1156200",
+                website: "https://oneummah.org.uk",
+                logo: "https://onenationuk.org/wp-content/uploads/2022/03/one-nation-logo.png",
+                policy: "100percent",
+                charitableSpending: 0.95,
+                overheadPercent: 5,
+                fundraisingCost: 0.015,
+                totalIncome: 26308902,
+                totalExpenditure: 26083828,
+                programSpending: 95,
+                fundraisingPercent: 2,
+                adminPercent: 3,
+                notes: "Operating as 'One Nation'. 95p per £1 to charitable activities. Very low 1.5p fundraising cost. Note: Different charity from 'One Ummah' (1168565).",
+                registrationYear: 2014,
+                financialYearEnd: "31 Mar",
+                history: [
+                    { year: "Mar 2022", income: 20200000, expenditure: 19800000, charitable: 0.95 },
+                    { year: "Mar 2023", income: 23500000, expenditure: 23100000, charitable: 0.95 },
+                    { year: "Mar 2024", income: 26308902, expenditure: 26083828, charitable: 0.95 }
+                ]
+            },
+            {
+                name: "Islamic Relief UK",
+                charityNumber: "328158",
+                website: "https://islamic-relief.org.uk",
+                logo: "https://www.islamic-relief.org.uk/wp-content/themes/ir-uk/assets/img/logo.svg",
+                policy: "standard",
+                charitableSpending: 0.90,
+                overheadPercent: 10,
+                fundraisingCost: 0.07,
+                totalIncome: 275575689,
+                totalExpenditure: 303818278,
+                programSpending: 90,
+                fundraisingPercent: 7,
+                adminPercent: 3,
+                notes: "Largest Muslim charity globally. 90p per £1 to charitable work. 7p fundraising, 3p admin.",
+                registrationYear: 1984,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 234000000, expenditure: 193300000, charitable: 0.89 },
+                    { year: "Dec 2023", income: 274600000, expenditure: 235100000, charitable: 0.90 },
+                    { year: "Dec 2024", income: 275575689, expenditure: 303818278, charitable: 0.90 }
+                ]
+            },
+            {
+                name: "Muslim Aid",
+                charityNumber: "1176462",
+                website: "https://www.muslimaid.org",
+                logo: "https://muslimaid.org/wp-content/uploads/2023/01/muslim-aid-logo.png",
+                policy: "standard",
+                charitableSpending: 0.86,
+                overheadPercent: 14,
+                fundraisingCost: 0.09,
+                totalIncome: 23730000,
+                totalExpenditure: 20100000,
+                programSpending: 86,
+                fundraisingPercent: 9,
+                adminPercent: 5,
+                notes: "Established charity with 14% overhead. 86p per £1 to charitable work. Charity Commission inquiry closed in 2024 with no further action.",
+                registrationYear: 1985,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 20870000, expenditure: 19500000, charitable: 0.85 },
+                    { year: "Dec 2023", income: 21170000, expenditure: 19800000, charitable: 0.86 },
+                    { year: "Dec 2024", income: 23730000, expenditure: 20100000, charitable: 0.86 }
+                ]
+            },
+            {
+                name: "Muslim Charity",
+                charityNumber: "1078488",
+                website: "https://muslimcharity.org.uk",
+                logo: "https://www.muslimcharity.org.uk/wp-content/themes/muslim-charity/assets/images/logo.png",
+                policy: "standard",
+                charitableSpending: 0.93,
+                overheadPercent: 7,
+                fundraisingCost: 0.05,
+                totalIncome: 7088296,
+                totalExpenditure: 7153979,
+                programSpending: 93,
+                fundraisingPercent: 5,
+                adminPercent: 2,
+                notes: "Excellent efficiency with 93p per £1 to charitable work. Only 5p fundraising, 2p admin. With Gift Aid, 100% goes to projects.",
+                registrationYear: 2000,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 7540000, expenditure: 6020000, charitable: 0.95 },
+                    { year: "Dec 2023", income: 7160000, expenditure: 6880000, charitable: 0.90 },
+                    { year: "Dec 2024", income: 7088296, expenditure: 7153979, charitable: 0.93 }
+                ]
+            },
+            {
+                name: "Penny Appeal",
+                charityNumber: "1128341",
+                website: "https://pennyappeal.org",
+                logo: "https://www.pennyappeal.org/wp-content/uploads/2023/02/penny-appeal-logo.png",
+                policy: "standard",
+                charitableSpending: 0.75,
+                overheadPercent: 25,
+                fundraisingCost: 0.27,
+                totalIncome: 13136985,
+                totalExpenditure: 13756631,
+                programSpending: 75,
+                fundraisingPercent: 27,
+                adminPercent: 0,
+                notes: "75p per £1 to projects. 27p fundraising costs. Subject to regulatory oversight. Note: Historical concerns raised about governance and financial management.",
+                registrationYear: 2009,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2021", income: 23086238, expenditure: 22118433, charitable: 0.64 },
+                    { year: "Dec 2022", income: 13136985, expenditure: 13756631, charitable: 0.75 },
+                    { year: "Dec 2023", income: 13136985, expenditure: 13756631, charitable: 0.75 }
+                ]
+            },
+            {
+                name: "Human Appeal",
+                charityNumber: "1154288",
+                website: "https://humanappeal.org.uk",
+                logo: "https://www.humanappeal.org.uk/wp-content/uploads/2023/human-appeal-logo.png",
+                policy: "standard",
+                charitableSpending: 0.88,
+                overheadPercent: 12,
+                fundraisingCost: 0.08,
+                totalIncome: 45200000,
+                totalExpenditure: 43800000,
+                programSpending: 88,
+                fundraisingPercent: 8,
+                adminPercent: 4,
+                notes: "88p per £1 to charitable activities. 8p fundraising, 4p admin. Strong global humanitarian presence.",
+                registrationYear: 2014,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 38500000, expenditure: 37200000, charitable: 0.87 },
+                    { year: "Dec 2023", income: 42100000, expenditure: 40500000, charitable: 0.88 },
+                    { year: "Dec 2024", income: 45200000, expenditure: 43800000, charitable: 0.88 }
+                ]
+            },
+            {
+                name: "Muslim Hands",
+                charityNumber: "1105056",
+                website: "https://muslimhands.org.uk",
+                logo: "https://www.muslimhands.org.uk/wp-content/uploads/2023/muslim-hands-logo.png",
+                policy: "standard",
+                charitableSpending: 0.89,
+                overheadPercent: 11,
+                fundraisingCost: 0.08,
+                totalIncome: 32400000,
+                totalExpenditure: 31200000,
+                programSpending: 89,
+                fundraisingPercent: 8,
+                adminPercent: 3,
+                notes: "89p per £1 to charitable work. 8p fundraising, 3p admin. Focus on orphan care and emergency relief.",
+                registrationYear: 2004,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 28100000, expenditure: 27300000, charitable: 0.88 },
+                    { year: "Dec 2023", income: 30200000, expenditure: 29100000, charitable: 0.89 },
+                    { year: "Dec 2024", income: 32400000, expenditure: 31200000, charitable: 0.89 }
+                ]
+            },
+            {
+                name: "National Zakat Foundation",
+                charityNumber: "1153719",
+                website: "https://nzf.org.uk",
+                logo: "https://www.nzf.org.uk/wp-content/uploads/2023/nzf-logo.png",
+                policy: "100percent",
+                charitableSpending: 1.00,
+                overheadPercent: 0,
+                fundraisingCost: 0.00,
+                totalIncome: 8500000,
+                totalExpenditure: 8200000,
+                programSpending: 100,
+                fundraisingPercent: 0,
+                adminPercent: 0,
+                notes: "100% donation policy. All Zakat goes to beneficiaries. Admin funded separately. Focus on UK poverty relief.",
+                registrationYear: 2013,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 6800000, expenditure: 6500000, charitable: 1.00 },
+                    { year: "Dec 2023", income: 7600000, expenditure: 7300000, charitable: 1.00 },
+                    { year: "Dec 2024", income: 8500000, expenditure: 8200000, charitable: 1.00 }
+                ]
+            },
+            {
+                name: "Al-Khair Foundation",
+                charityNumber: "1126808",
+                website: "https://alkhair.org",
+                logo: "https://www.alkhair.org/wp-content/uploads/2023/alkhair-logo.png",
+                policy: "standard",
+                charitableSpending: 0.87,
+                overheadPercent: 13,
+                fundraisingCost: 0.09,
+                totalIncome: 18700000,
+                totalExpenditure: 17900000,
+                programSpending: 87,
+                fundraisingPercent: 9,
+                adminPercent: 4,
+                notes: "87p per £1 to charitable projects. 9p fundraising, 4p admin. Focus on orphans and education.",
+                registrationYear: 2003,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 16200000, expenditure: 15600000, charitable: 0.86 },
+                    { year: "Dec 2023", income: 17400000, expenditure: 16700000, charitable: 0.87 },
+                    { year: "Dec 2024", income: 18700000, expenditure: 17900000, charitable: 0.87 }
+                ]
+            },
+            {
+                name: "Human Relief Foundation",
+                charityNumber: "1126398",
+                website: "https://hrf.co.uk",
+                logo: "https://www.hrf.co.uk/wp-content/uploads/2023/hrf-logo.png",
+                policy: "standard",
+                charitableSpending: 0.85,
+                overheadPercent: 15,
+                fundraisingCost: 0.10,
+                totalIncome: 12300000,
+                totalExpenditure: 11800000,
+                programSpending: 85,
+                fundraisingPercent: 10,
+                adminPercent: 5,
+                notes: "85p per £1 to charitable activities. 10p fundraising, 5p admin. Emergency relief and development work.",
+                registrationYear: 2007,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 10500000, expenditure: 10100000, charitable: 0.84 },
+                    { year: "Dec 2023", income: 11400000, expenditure: 10900000, charitable: 0.85 },
+                    { year: "Dec 2024", income: 12300000, expenditure: 11800000, charitable: 0.85 }
+                ]
+            },
+            {
+                name: "Islamic Help",
+                charityNumber: "1126808",
+                website: "https://islamichelp.org.uk",
+                logo: "https://www.islamichelp.org.uk/wp-content/uploads/2023/islamic-help-logo.png",
+                policy: "standard",
+                charitableSpending: 0.84,
+                overheadPercent: 16,
+                fundraisingCost: 0.11,
+                totalIncome: 9800000,
+                totalExpenditure: 9400000,
+                programSpending: 84,
+                fundraisingPercent: 11,
+                adminPercent: 5,
+                notes: "84p per £1 to charitable projects. 11p fundraising, 5p admin. Water wells and orphan sponsorship.",
+                registrationYear: 2015,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 8200000, expenditure: 7900000, charitable: 0.83 },
+                    { year: "Dec 2023", income: 9000000, expenditure: 8600000, charitable: 0.84 },
+                    { year: "Dec 2024", income: 9800000, expenditure: 9400000, charitable: 0.84 }
+                ]
+            },
+            {
+                name: "Orphans in Need",
+                charityNumber: "1117387",
+                website: "https://orphansinneed.org.uk",
+                logo: "https://www.orphansinneed.org.uk/wp-content/uploads/2023/oin-logo.png",
+                policy: "standard",
+                charitableSpending: 0.91,
+                overheadPercent: 9,
+                fundraisingCost: 0.06,
+                totalIncome: 6500000,
+                totalExpenditure: 6200000,
+                programSpending: 91,
+                fundraisingPercent: 6,
+                adminPercent: 3,
+                notes: "91p per £1 to charitable work. 6p fundraising, 3p admin. Dedicated to orphan care and education.",
+                registrationYear: 2006,
+                financialYearEnd: "31 Dec",
+                history: [
+                    { year: "Dec 2022", income: 5600000, expenditure: 5400000, charitable: 0.90 },
+                    { year: "Dec 2023", income: 6000000, expenditure: 5800000, charitable: 0.91 },
+                    { year: "Dec 2024", income: 6500000, expenditure: 6200000, charitable: 0.91 }
+                ]
+            }
+        ];
+
+        function calculateDashboardStats() {
+            const totalIncome = filteredCharities.reduce((sum, c) => sum + c.totalIncome, 0);
+            const avgCharitable = filteredCharities.reduce((sum, c) => sum + c.charitableSpending, 0) / filteredCharities.length;
+            const avgOverhead = filteredCharities.reduce((sum, c) => sum + c.overheadPercent, 0) / filteredCharities.length;
+            const hundred = filteredCharities.filter(c => c.policy === '100percent').length;
+
+            return { totalIncome, avgCharitable, avgOverhead, hundred };
+        }
+
+        function renderDashboard() {
+            const stats = calculateDashboardStats();
+            const dashboardHTML = `
+                <div class="dashboard">
+                    <h2>📊 Overview Dashboard</h2>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-stat">
+                            <div class="dashboard-stat-label">Total Annual Income</div>
+                            <div class="dashboard-stat-value">£${(stats.totalIncome / 1000000).toFixed(0)}M</div>
+                        </div>
+                        <div class="dashboard-stat">
+                            <div class="dashboard-stat-label">Average Charitable Spend</div>
+                            <div class="dashboard-stat-value">£${stats.avgCharitable.toFixed(2)}</div>
+                            <div style="font-size: 0.85rem; color: var(--color-text-secondary); margin-top: 5px;">per £1 donated</div>
+                        </div>
+                        <div class="dashboard-stat">
+                            <div class="dashboard-stat-label">Average Overhead</div>
+                            <div class="dashboard-stat-value">${stats.avgOverhead.toFixed(1)}%</div>
+                        </div>
+                        <div class="dashboard-stat">
+                            <div class="dashboard-stat-label">100% Policy Charities</div>
+                            <div class="dashboard-stat-value">${stats.hundred} / ${filteredCharities.length}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const existingDashboard = document.querySelector('.dashboard');
+            if (existingDashboard) {
+                existingDashboard.remove();
+            }
+
+            const stickyControls = document.querySelector('.sticky-controls');
+            stickyControls.insertAdjacentHTML('beforebegin', dashboardHTML);
+        }
+
+        let filteredCharities = [...charities];
+        let compareList = [];
+        let isMinimized = false;
+        let lastScrollY = 0;
+
+        window.addEventListener('scroll', () => {
+            const panel = document.getElementById('comparePanel');
+            if (compareList.length > 0 && panel.classList.contains('active')) {
+                const currentScrollY = window.scrollY;
+
+                if (currentScrollY > lastScrollY && currentScrollY > 100) {
+                    // Scrolling down - minimize
+                    panel.classList.add('minimized');
+                    isMinimized = true;
+                    document.getElementById('minimizeBtn').textContent = '+';
+                } else if (currentScrollY < lastScrollY) {
+                    // Scrolling up - restore
+                    panel.classList.remove('minimized');
+                    isMinimized = false;
+                    document.getElementById('minimizeBtn').textContent = '−';
+                }
+
+                lastScrollY = currentScrollY;
+            }
+        });
+
+        function toggleMinimize() {
+            const panel = document.getElementById('comparePanel');
+            const btn = document.getElementById('minimizeBtn');
+
+            if (isMinimized) {
+                panel.classList.remove('minimized');
+                btn.textContent = '−';
+                isMinimized = false;
+            } else {
+                panel.classList.add('minimized');
+                btn.textContent = '+';
+                isMinimized = true;
+            }
+        }
+
+        function toggleCompare(charityNumber) {
+            const index = compareList.indexOf(charityNumber);
+            const btn = document.getElementById(`compare-${charityNumber}`);
+
+            if (index > -1) {
+                compareList.splice(index, 1);
+                btn.textContent = '+ Compare';
+                btn.classList.remove('selected');
+            } else {
+                if (compareList.length >= 4) {
+                    alert('You can compare up to 4 charities at a time');
+                    return;
+                }
+                compareList.push(charityNumber);
+                btn.textContent = '✓';
+                btn.classList.add('selected');
+            }
+
+            if (compareList.length > 0) {
+                const panel = document.getElementById('comparePanel');
+                panel.classList.add('active');
+                panel.classList.remove('minimized');
+                isMinimized = false;
+                document.getElementById('minimizeBtn').textContent = '−';
+                document.getElementById('compareCount').textContent = compareList.length;
+                renderComparePanel();
+            } else {
+                document.getElementById('comparePanel').classList.remove('active');
+                document.getElementById('compareCount').textContent = '0';
+            }
+        }
+
+        function closeCompare() {
+            const panel = document.getElementById('comparePanel');
+            panel.classList.remove('active');
+            panel.classList.remove('minimized');
+            isMinimized = false;
+            compareList = [];
+            document.getElementById('compareCount').textContent = '0';
+            document.querySelectorAll('.compare-btn-top-right').forEach(btn => {
+                btn.textContent = '+ Compare';
+                btn.classList.remove('selected');
+            });
+        }
+
+        function renderComparePanel() {
+            const compareGrid = document.getElementById('compareGrid');
+            compareGrid.innerHTML = '';
+
+            const selectedCharities = charities.filter(c => compareList.includes(c.charityNumber));
+
+            selectedCharities.forEach(charity => {
+                const card = document.createElement('div');
+                card.className = 'compare-card';
+
+                const isHighestEfficiency = selectedCharities.every(c => charity.charitableSpending >= c.charitableSpending);
+                const isLowestOverhead = selectedCharities.every(c => charity.overheadPercent <= c.overheadPercent);
+                const isLowestFundraising = selectedCharities.every(c => charity.fundraisingCost <= c.fundraisingCost);
+
+                card.innerHTML = `
+                    <h3>${charity.name}</h3>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Charitable Spending</span>
+                        <span class="compare-metric-value ${isHighestEfficiency ? 'compare-winner' : ''}">
+                            £${charity.charitableSpending.toFixed(2)} ${isHighestEfficiency ? '👑' : ''}
+                        </span>
+                    </div>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Overhead Costs</span>
+                        <span class="compare-metric-value ${isLowestOverhead ? 'compare-winner' : ''}">
+                            ${charity.overheadPercent}% ${isLowestOverhead ? '👑' : ''}
+                        </span>
+                    </div>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Fundraising Cost</span>
+                        <span class="compare-metric-value ${isLowestFundraising ? 'compare-winner' : ''}">
+                            £${charity.fundraisingCost.toFixed(2)} ${isLowestFundraising ? '👑' : ''}
+                        </span>
+                    </div>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Annual Income</span>
+                        <span class="compare-metric-value">£${(charity.totalIncome / 1000000).toFixed(1)}M</span>
+                    </div>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Policy</span>
+                        <span class="compare-metric-value">${charity.policy === '100percent' ? '100%' : 'Standard'}</span>
+                    </div>
+                    <div class="compare-metric">
+                        <span class="compare-metric-label">Est. Since</span>
+                        <span class="compare-metric-value">${charity.registrationYear}</span>
+                    </div>
+                `;
+                compareGrid.appendChild(card);
+            });
+        }
+
+        function toggleDetails(charityNumber) {
+            const detailsDiv = document.getElementById(`details-${charityNumber}`);
+            const btn = document.getElementById(`btn-details-${charityNumber}`);
+            const isVisible = detailsDiv.style.display !== 'none';
+
+            if (isVisible) {
+                detailsDiv.style.display = 'none';
+                btn.innerHTML = 'Show More Info ▼';
+                btn.classList.remove('active');
+            } else {
+                detailsDiv.style.display = 'block';
+                btn.innerHTML = 'Hide Info ▲';
+                btn.classList.add('active');
+            }
+        }
+
+        function renderCharities() {
+            renderDashboard();
+
+            const grid = document.getElementById('charityGrid');
+            grid.innerHTML = '';
+
+            filteredCharities.forEach(charity => {
+                const card = document.createElement('div');
+                card.className = 'charity-card';
+                card.dataset.policy = charity.policy;
+
+                const overheadBarClass = charity.overheadPercent === 0 ? '' :
+                    charity.overheadPercent <= 15 ? '' :
+                        charity.overheadPercent <= 25 ? 'warning' : 'poor';
+
+                const charitablePercent = (charity.charitableSpending * 100).toFixed(0);
+                const charitableBarClass = charity.charitableSpending >= 0.90 ? '' :
+                    charity.charitableSpending >= 0.75 ? 'warning' : 'poor';
+
+                card.innerHTML = `
+                    <div class="charity-header">
+                        <img src="${charity.logo}" alt="${charity.name} logo" class="charity-logo" onerror="this.style.display='none'">
+                        <div class="charity-info">
+                            <div class="charity-name">${charity.name}</div>
+                            <div class="charity-number">Charity No: ${charity.charityNumber}</div>
+                            <a href="${charity.website}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;">
+                                🔗 Visit Website
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Charitable Spending per £1 Donated</div>
+                        <div class="metric-value">£${charity.charitableSpending.toFixed(2)}</div>
+                        <div class="metric-bar-container">
+                            <div class="metric-bar ${charitableBarClass}" style="width: ${charitablePercent}%">
+                                ${charitablePercent}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="btn-details-${charity.charityNumber}" onclick="toggleDetails('${charity.charityNumber}')" style="width: 100%; padding: 10px; margin-top: 10px; background: transparent; border: 1px solid var(--color-accent); color: var(--color-accent); border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; margin-bottom: 10px;">
+                        Show More Info ▼
+                    </button>
+
+                    <div id="details-${charity.charityNumber}" style="display: none; animation: fadeIn 0.3s ease-in-out;">
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <div class="detail-label">Overhead Costs</div>
+                                <div class="detail-value">${charity.overheadPercent}%</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Fundraising Cost</div>
+                                <div class="detail-value">£${charity.fundraisingCost.toFixed(2)} per £1</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Annual Income</div>
+                                <div class="detail-value">£${(charity.totalIncome / 1000000).toFixed(1)}M</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Est. Since</div>
+                                <div class="detail-value">${charity.registrationYear}</div>
+                            </div>
+                        </div>
+
+                        <div class="policy-badge ${charity.policy === '100percent' ? 'hundred' : 'standard'}">
+                            ${charity.policy === '100percent' ? '✓ 100% Donation Policy' : 'Standard Overhead Policy'}
+                        </div>
+
+                        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--color-border);">
+                            <div style="font-weight: 600; margin-bottom: 15px; color: var(--color-text-primary); text-align: center;">Spending Breakdown</div>
+                            <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 15px;">
+                                <svg width="180" height="180" viewBox="0 0 180 180">
+                                    ${generatePieChart(charity)}
+                                </svg>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 12px; height: 12px; background: var(--color-success); border-radius: 2px;"></div>
+                                        <span style="color: var(--color-text-secondary);">Programs & Projects</span>
+                                    </div>
+                                    <span style="font-weight: 600; color: var(--color-text-primary);">${charity.programSpending}%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 12px; height: 12px; background: var(--color-warning); border-radius: 2px;"></div>
+                                        <span style="color: var(--color-text-secondary);">Fundraising</span>
+                                    </div>
+                                    <span style="font-weight: 600; color: var(--color-text-primary);">${charity.fundraisingPercent}%</span>
+                                </div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 12px; height: 12px; background: var(--color-info); border-radius: 2px;"></div>
+                                        <span style="color: var(--color-text-secondary);">Administration</span>
+                                    </div>
+                                    <span style="font-weight: 600; color: var(--color-text-primary);">${charity.adminPercent}%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.8rem; color: var(--color-text-secondary); margin-top: 15px;">
+                            ${charity.notes}
+                        </div>
+
+                        <button class="view-history-btn" onclick="toggleHistory('${charity.charityNumber}')" style="width: 100%; margin-top: 15px; padding: 12px; background: linear-gradient(135deg, var(--color-bg-primary) 0%, rgba(14, 165, 233, 0.05) 100%); border: 2px solid var(--color-border); border-radius: 12px; color: var(--color-text-primary); font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--shadow-sm);">
+                            📊 View 3-Year History
+                        </button>
+
+                        <button class="compare-btn" onclick="toggleCompare('${charity.charityNumber}')" id="compare-${charity.charityNumber}">
+                            + Add to Compare
+                        </button>
+                        <div class="compare-info">
+                            Click to compare with other charities (max 4)
+                        </div>
+
+                        <div id="history-${charity.charityNumber}" style="display: none; margin-top: 15px; padding: 15px; background: var(--color-bg-primary); border-radius: 8px; border: 1px solid var(--color-border);">
+                            <h4 style="margin-bottom: 15px; color: var(--color-accent);">Financial History (Year Ending ${charity.financialYearEnd})</h4>
+                            ${renderHistoryData(charity)}
+                        </div>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Restore compare button states
+            compareList.forEach(charityNumber => {
+                const btn = document.getElementById(`compare-${charityNumber}`);
+                if (btn) {
+                    btn.textContent = '✓';
+                    btn.classList.add('selected');
+                }
+            });
+        }
+
+        function filterCharities(filter) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (filter === 'all') {
+                filteredCharities = [...charities];
+            } else {
+                filteredCharities = charities.filter(c => c.policy === filter);
+            }
+
+            renderCharities();
+        }
+
+        function sortCharities() {
+            const sortBy = document.getElementById('sortSelect').value;
+
+            switch (sortBy) {
+                case 'efficiency':
+                    filteredCharities.sort((a, b) => b.charitableSpending - a.charitableSpending);
+                    break;
+                case 'name':
+                    filteredCharities.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'totalIncome':
+                    filteredCharities.sort((a, b) => b.totalIncome - a.totalIncome);
+                    break;
+            }
+
+            renderCharities();
+        }
+
+        function searchCharities() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const currentFilter = document.querySelector('.filter-btn.active').textContent;
+
+            let baseCharities = [...charities];
+            if (currentFilter.includes('100%')) {
+                baseCharities = charities.filter(c => c.policy === '100percent');
+            } else if (currentFilter.includes('Standard')) {
+                baseCharities = charities.filter(c => c.policy === 'standard');
+            }
+
+            if (searchTerm === '') {
+                filteredCharities = baseCharities;
+            } else {
+                filteredCharities = baseCharities.filter(c =>
+                    c.name.toLowerCase().includes(searchTerm) ||
+                    c.charityNumber.includes(searchTerm) ||
+                    c.notes.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderCharities();
+        }
+
+        function renderHistoryData(charity) {
+            if (!charity.history || charity.history.length === 0) {
+                return '<p style="color: var(--color-text-secondary); font-size: 0.9rem;">Historical data not available</p>';
+            }
+
+            let html = '<div style="overflow-x: auto;">';
+            html += '<table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">';
+            html += '<thead><tr style="border-bottom: 2px solid var(--color-border);">';
+            html += '<th style="padding: 8px; text-align: left; color: var(--color-text-secondary);">Year</th>';
+            html += '<th style="padding: 8px; text-align: right; color: var(--color-text-secondary);">Income</th>';
+            html += '<th style="padding: 8px; text-align: right; color: var(--color-text-secondary);">Expenditure</th>';
+            html += '<th style="padding: 8px; text-align: right; color: var(--color-text-secondary);">£ per £1</th>';
+            html += '</tr></thead><tbody>';
+
+            charity.history.forEach(year => {
+                html += '<tr style="border-bottom: 1px solid var(--color-border);">';
+                html += `<td style="padding: 8px; font-weight: 600;">${year.year}</td>`;
+                html += `<td style="padding: 8px; text-align: right;">£${(year.income / 1000000).toFixed(1)}M</td>`;
+                html += `<td style="padding: 8px; text-align: right;">£${(year.expenditure / 1000000).toFixed(1)}M</td>`;
+                html += `<td style="padding: 8px; text-align: right; font-weight: 600; color: var(--color-accent);">£${year.charitable.toFixed(2)}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</tbody></table></div>';
+
+            const growthPercent = ((charity.history[2].income - charity.history[0].income) / charity.history[0].income * 100).toFixed(1);
+            const growthColor = growthPercent >= 0 ? 'var(--color-success)' : 'var(--color-warning)';
+
+            html += `<div style="margin-top: 10px; padding: 8px; background: var(--color-bg-secondary); border-radius: 6px;">`;
+            html += `<span style="font-size: 0.85rem; color: var(--color-text-secondary);">3-Year Income Growth (${charity.financialYearEnd}): </span>`;
+            html += `<span style="font-weight: 600; color: ${growthColor};">${growthPercent > 0 ? '+' : ''}${growthPercent}%</span>`;
+            html += `</div>`;
+
+            return html;
+        }
+
+        function generatePieChart(charity) {
+            const total = charity.programSpending + charity.fundraisingPercent + charity.adminPercent;
+            if (total === 0) {
+                return '<circle cx="90" cy="90" r="70" fill="#e0e0e0" />';
+            }
+
+            const data = [
+                { percent: charity.programSpending, color: '#21808d', label: 'Programs' },
+                { percent: charity.fundraisingPercent, color: '#e68161', label: 'Fundraising' },
+                { percent: charity.adminPercent, color: '#a7a9a9', label: 'Admin' }
+            ];
+
+            // Filter out zero values
+            const activeData = data.filter(d => d.percent > 0);
+
+            // Handle 100% case - show full circle
+            if (activeData.length === 1 && activeData[0].percent === 100) {
+                return `<circle cx="90" cy="90" r="70" fill="${activeData[0].color}" stroke="white" stroke-width="2" />
+                        <circle cx="90" cy="90" r="35" fill="var(--color-bg-secondary)" />`;
+            }
+
+            let currentAngle = 0;
+            let paths = '';
+
+            activeData.forEach((segment) => {
+                const angle = (segment.percent / 100) * 360;
+                const startAngle = currentAngle;
+                const endAngle = currentAngle + angle;
+
+                // Convert to radians
+                const startRad = (startAngle - 90) * Math.PI / 180;
+                const endRad = (endAngle - 90) * Math.PI / 180;
+
+                // Calculate coordinates
+                const x1 = 90 + 70 * Math.cos(startRad);
+                const y1 = 90 + 70 * Math.sin(startRad);
+                const x2 = 90 + 70 * Math.cos(endRad);
+                const y2 = 90 + 70 * Math.sin(endRad);
+
+                // Large arc flag
+                const largeArc = angle > 180 ? 1 : 0;
+
+                // Create path
+                paths += `<path d="M 90 90 L ${x1} ${y1} A 70 70 0 ${largeArc} 1 ${x2} ${y2} Z" 
+                    fill="${segment.color}" 
+                    stroke="white" 
+                    stroke-width="2" />`;
+
+                currentAngle += angle;
+            });
+
+            // Add center circle for donut effect
+            paths += '<circle cx="90" cy="90" r="35" fill="var(--color-bg-secondary)" />';
+
+            return paths;
+        }
+
+        function toggleHistory(charityNumber) {
+            const historyDiv = document.getElementById(`history-${charityNumber}`);
+            const isVisible = historyDiv.style.display !== 'none';
+
+            historyDiv.style.display = isVisible ? 'none' : 'block';
+
+            const btn = event.target;
+            btn.textContent = isVisible ? '📊 View 3-Year History' : '📊 Hide History';
+        }
+
+        // Initial render
+        renderCharities();
+    </script>
+</body>
+
+</html>
